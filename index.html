@@ -39,6 +39,25 @@
       object-fit: contain;
       border-radius: 12px;
     }
+    .live-clock {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 245px;
+      padding: 9px 25px 10px;
+      border: 1px solid #cde6d6;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(31, 83, 55, .08);
+      color: #12452f;
+    }
+    .clock-time { display: block; font-size: 32px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+    .clock-date { display: block; color: #50745f; font-size: 14px; font-weight: 500; line-height: 1.4; }
+    @media (max-width: 610px) {
+      header { padding-top: 174px; }
+      .live-clock { top: 88px; }
+    }
     h1 {
       margin: 0;
       color: #12452f;
@@ -218,6 +237,10 @@
  <body>
   <main class="page canva-container">
    <header class="canva-header">
+    <img id="school-logo" class="school-logo canva-image" src="_assets/MAHdrVZzj_M/1" alt="ตราโรงเรียนเหล่าอ้อยบำรุงวิทย์" loading="lazy">
+    <div id="live-clock" class="live-clock canva-panel" role="timer" aria-label="เวลาปัจจุบันตามเวลาท้องถิ่นของอุปกรณ์">
+     <time id="clock-time" class="clock-time canva-text">--:--:--</time> <span id="clock-date" class="clock-date canva-text"></span>
+    </div>
     <h1 id="page-title" class="canva-text">COUNTDOWN</h1>
     <p class="subtitle canva-text">O-NET NT RT ปีการศึกษา 2569</p>
     <p class="intro canva-text" style="color:#50745f; text-align:center; direction:ltr; font-family:'YAHO2TvSf7E,0'"><canva-richtext style="display:contents"><span style="font-size:28.6663px;line-height:1.6;line-height:round(down, 1.6em, 1px)"><span style="font-kerning:normal">โรงเรียนเหล่าอ้อยบำรุงวิทย์</span></span> 
@@ -312,9 +335,21 @@
       countdownTimer = setTimeout(updateCountdowns, Math.max(1, nextMidnight - Date.now() + 20));
     }
 
+    const localTimeFormatter = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    const localDateFormatter = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const clockTime = document.getElementById('clock-time');
+    const clockDate = document.getElementById('clock-date');
+    function updateClock() {
+      const now = new Date();
+      clockTime.textContent = localTimeFormatter.format(now).replace(/\D/g, ':').replace(/^:|:$/g, '');
+      clockTime.setAttribute('datetime', now.toISOString());
+      clockDate.textContent = localDateFormatter.format(now);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
     updateCountdowns();
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) updateCountdowns();
+      if (!document.hidden) { updateCountdowns(); updateClock(); }
     });
     window.addEventListener("focus", updateCountdowns);
     window.addEventListener("pageshow", updateCountdowns);
